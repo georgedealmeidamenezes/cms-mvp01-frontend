@@ -1,0 +1,21 @@
+# Dependencias e artefatos de build
+node_modules/
+dist/
+build/
+
+# Variaveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Arquivos locais do editor
+.vscode/
+.idea/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+*~
