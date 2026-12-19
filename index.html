@@ -12,64 +12,70 @@
     <body>
     
 
-        <header>
-            <h1>CMS - Contract Management Suite</h1>
-    
-            <p>MVP 01 - Customer Management</p>
+        <header class="cabecalho">
+            <div class="identidade-aplicacao">
+                
+                <h1>
+                    <span class="marca">CMS</span> Contract Management Suite
+                </h1>
+                <p>MVP 01 - Customer Management</p>
+            </div>
+
+            <button type="button" id="alternar-tema" class="botao-tema">
+                Alternar tema
+            </button>
 
         </header>
 
-        <aside>
-            <nav aria-label="Navegação principal">
+
+        <aside class="barra-lateral">
+            <nav class="menu-principal" aria-label="Navegação principal">
                 <ul>
                     <li>
                         Clientes
                         <ul>
-                            <li><a href="#visao-geral">Visão Geral</a></li>
+                            <li><a href="#visao-geral" class="link-menu ativo">Visão Geral</a></li>
                             <li>
                                 Cadastros
                                 <ul>
-                                    <li><a href="#organizacoes">Organizações</a></li>
-                                    <li><a href="#enderecos">Endereços</a></li>
-                                    <li><a href="#contatos">Contatos</a></li>
+                                    <li><a href="#organizacoes" class="link-menu">Organizações</a></li>
+                                    <li><a href="#enderecos" class="link-menu">Endereços</a></li>
+                                    <li><a href="#contatos" class="link-menu">Contatos</a></li>
                                 </ul>
                             </li>
                         </ul>
                     </li>
-                    <li>Contratos</li>
-                    <li>Ativos</li>
+                    <li class="modulo-indisponivel">Contratos</li>
+                    <li class="modulo-indisponivel">Ativos</li>
                 </ul>
             </nav>
         </aside>
     
-        <main id="conteudo-principal">
-            <section id="visao-geral">
+        <main id="conteudo-principal" class="area-conteudo">
+            <section id="visao-geral" class="pagina ativa">
                 <h2>Visão Geral</h2>
                 
             </section>
 
-            <section id="organizacoes">
+            <section id="organizacoes" class="pagina">
                 <h2>Organizações</h2>
                 
             </section>
 
-            <section id="enderecos">
+            <section id="enderecos" class="pagina">
                 <h2>Endereços</h2>
                 
             </section>
 
-            <section id="contatos">
+            <section id="contatos" class="pagina">  
                 <h2>Contatos</h2>
             </section>    
         </main>        
 
-        <footer>
+        <footer class="rodape">
             <p>CMS - MVP 01 | Desenvolvimento Full Stack - PUC-Rio | Aluno: RAxxxxxxxxx</p>
         </footer>
 
-
     </body>
-
-
 
 </html>
