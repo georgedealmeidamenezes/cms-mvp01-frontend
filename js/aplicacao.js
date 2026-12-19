@@ -76,3 +76,13 @@ window.addEventListener("hashchange", navegarPeloHash);
 
 navegarPeloHash();
 
+
+// Verificação preliminar da integração dos serviços
+
+// console.log("Clientes cadastrados:", listarClientes().length);
+
+// console.log("Segmentos cadastrados:", listarSegmentos().length);
+
+// console.table(obterIndicadoresClientes());
+
+
