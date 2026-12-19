@@ -1,3 +1,6 @@
+
+/* Design token - Tema claro e variáveis gerais únicas */
+
 :root {
     --fonte-principal: "Segoe UI", Arial, sans-serif;
     --fonte-monoespacada: "Cascadia Code", Consolas, monospace;
@@ -38,6 +41,30 @@
     --cor-sobreposicao: rgba(17,21,34,.26);
 
 }
+
+
+/* Design Tokens - Tema escuro */
+
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --cor-fundo: #111827;
+    --cor-superficie: #1e293b;
+    --cor-superficie-secundaria: #172033;
+    --cor-superficie-terciaria: #334155;
+
+    --cor-texto: #f1f5f9;
+    --cor-texto-secundario: #cbd5e1;
+    --cor-texto-auxiliar: #94a3b8;
+
+    --cor-borda: #475569;
+    --cor-acao: #93c5fd;
+    --cor-realce: #263b57;
+    --cor-foco: #93c5fd;
+    --cor-sobreposicao: rgba(0, 0, 0, 0.65);
+}
+
+
 
 
 
