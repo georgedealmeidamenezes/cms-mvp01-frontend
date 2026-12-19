@@ -229,3 +229,33 @@ button:disabled {
 }
 
 
+/* Controle de visibilidade das páginas */
+
+.pagina {
+    display: none;
+}
+
+
+.pagina.ativa {
+    display: block;
+}
+
+
+/* Estado ativo da navegação */
+
+.link-menu.ativo {
+    background-color: var(--cor-realce);
+    color: var(--cor-acao);
+    font-weight: 600;
+
+}
+
+
+/* Módulos indisponíveis nesta release */
+
+.modulo-indisponivel {
+    color: var(--cor-texto-auxiliar);
+    cursor: not-allowed;
+
+}
+

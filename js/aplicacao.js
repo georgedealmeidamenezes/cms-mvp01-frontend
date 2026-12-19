@@ -21,3 +21,58 @@ botaoTema.addEventListener("click", function () {
     }
 
 });
+
+
+// Controle de navegação do menu lateral
+
+const paginas = document.querySelectorAll(".pagina");
+
+const linksMenu = document.querySelectorAll(".link-menu");
+
+function exibirPagina(idPagina) {
+
+    paginas.forEach(function (pagina) {
+        pagina.classList.toggle("ativa", pagina.id === idPagina);
+
+    });
+
+    linksMenu.forEach(function (link) {
+        
+        link.classList.toggle(
+            "ativo",
+            link.getAttribute("href") === "#" + idPagina
+        )
+    })
+}
+
+
+// Navegação pelo endereço da página 
+
+function navegarPeloHash() {
+
+    const idPagina = window.location.hash.slice(1);
+
+    const destino = document.getElementById(idPagina);
+
+    if (destino && destino.classList.contains("pagina")) {
+        exibirPagina(idPagina);
+
+    }
+
+    else {
+
+        exibirPagina("visao-geral");
+    
+        if (idPagina){
+            
+            window.location.replace("#visao-geral");
+        
+        }    
+    }
+}    
+
+
+window.addEventListener("hashchange", navegarPeloHash);
+
+navegarPeloHash();
+
