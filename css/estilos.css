@@ -52,11 +52,30 @@ body {
     font-family: var(--fonte-principal);
     background-color: var(--cor-fundo);
     color: var(--cor-texto);
+
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "cabecalho cabecalho"
+        "lateral conteudo"
+        "rodape rodape";
+    min-height: 100vh;
+
 }
 
 
 .cabecalho {
+    grid-area: cabecalho;
     padding: var(--espacamento-padrao);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+    
+
+
 }
 
 
@@ -69,5 +88,31 @@ h1, h2 {
 button, input, select, textarea {
     font-family: inherit;
 
+}
+
+
+.barra-lateral {
+    grid-area: lateral;
+    padding: var(--espacamento-padrao);
+    background-color: var(--cor-superficie-secundaria);
+    border-right: 1px solid var(--cor-borda);
+    
+}
+
+
+.area-conteudo {
+    grid-area:conteudo;
+    padding: var(--espacamento-lg);
+
+
+
+}
+
+
+.rodape {
+    grid-area: rodape;
+    padding: var(--espacamento-sm) var(--espacamento-padrao);
+    background-color: var(--cor-superficie);
+    border-top: 1px solid var(--cor-borda);
 }
 
