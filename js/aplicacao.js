@@ -96,8 +96,46 @@ function atualizarIndicadoresClientes(){
 atualizarIndicadoresClientes();
 
 
+// Renderização da tabela de organizações
 
+function renderizarOrganizacoes(){
 
+    const clientes = listarClientes();
+
+    const corpoTabela = document.getElementById("corpo-tabela-organizacoes");
+
+    corpoTabela.textContent = "";
+
+    clientes.forEach(function (cliente) {
+
+        const segmento = buscarSegmentoPorId(cliente.id_segmento);
+
+        const linha = document.createElement("tr");
+
+        const valores = [
+            cliente.id_cliente,
+            cliente.razao_social,
+            cliente.nome_fantasia,
+            cliente.cnpj,
+            segmento ? segmento.nome_segmento : "não informado",
+            cliente.uf,
+            cliente.regiao,
+            cliente.situacao,
+        ];
+
+        valores.forEach(function(valor) {
+            const celula = document.createElement("td");
+            celula.textContent = valor;
+            linha.appendChild(celula);
+        });
+
+        corpoTabela.appendChild(linha);
+
+    });
+
+}
+
+renderizarOrganizacoes();
 
 
 
