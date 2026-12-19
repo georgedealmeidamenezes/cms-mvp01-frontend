@@ -1,0 +1,26 @@
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+
+.cabecalho {
+    padding: 16px;
+}
+
+
+h1 {
+    font-size: 28px;
+ 
+}
+
+
+.cabecalho h1 {
+    font-size: 24px;
+}
