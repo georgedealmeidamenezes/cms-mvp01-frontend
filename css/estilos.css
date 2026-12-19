@@ -259,3 +259,40 @@ button:disabled {
 
 }
 
+/* Visão Geral - Indicadores gerenciais */
+
+.painel-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: var(--espacamento-md);
+
+}
+
+
+.cartao-indicador {
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    padding: var(--espacamento-lg);
+
+}
+
+
+.cartao-indicador h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cor-texto-secundario);
+
+}
+
+
+.valor-indicador {
+    margin: var(--espacamento-md) 0 0;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--cor-texto)
+
+}
+
+

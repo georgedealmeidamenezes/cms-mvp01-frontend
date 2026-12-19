@@ -77,6 +77,47 @@ window.addEventListener("hashchange", navegarPeloHash);
 navegarPeloHash();
 
 
+
+// Atualização dos indicadores de visão geral
+
+function atualizarIndicadoresClientes(){
+
+    const indicadores = obterIndicadoresClientes();
+
+    document.getElementById("total-clientes").textContent = indicadores.total_clientes;
+
+    document.getElementById("clientes-ativos").textContent = indicadores.clientes_ativos;
+
+    document.getElementById("clientes-inativos").textContent = indicadores.clientes_inativos;
+
+
+}
+
+atualizarIndicadoresClientes();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Verificação preliminar da integração dos serviços
 
 // console.log("Clientes cadastrados:", listarClientes().length);
