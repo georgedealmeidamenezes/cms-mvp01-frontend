@@ -1,3 +1,46 @@
+:root {
+    --fonte-principal: "Segoe UI", Arial, sans-serif;
+    --fonte-monoespacada: "Cascadia Code", Consolas, monospace;
+
+    --tamanho-titulo: 20px;
+    --tamanho-card: 15px;
+    --tamanho-menu: 14px;
+    --tamanho-submenu: 13px;
+    --tamanho-item-aninhado: 12px;
+    
+    --espacamento-xs: 4px;
+    --espacamento-sm: 8px;
+    --espacamento-md:12px;
+    --espacamento-padrao: 16px;
+    --espacamento-lg: 24px;
+    --espacamento-xl: 32px;
+
+
+    --raio-sm: 4px;
+    --raio-md: 8px;
+    --raio-lg: 12px;
+
+
+
+    --cor-fundo: #eef2f7;
+    --cor-superficie: #ffffff;
+    --cor-superficie-secundaria: #f7f9fc;
+    --cor-superficie-terciaria: #e7edf5;
+
+    --cor-texto: #111522;
+    --cor-texto-secundario: #303D59;
+    --cor-texto-auxiliar: #536684;
+
+    --cor-borda: #cbd5e1;
+    --cor-acao: #1769e0;
+    --cor-realce: #eaf3ff;
+    --cor-foco: #536684;
+    --cor-sobreposicao: rgba(17,21,34,.26);
+
+}
+
+
+
 
 * {
     box-sizing: border-box;
@@ -6,21 +49,25 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: var(--fonte-principal);
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
 }
 
 
 .cabecalho {
-    padding: 16px;
+    padding: var(--espacamento-padrao);
 }
 
 
-h1 {
-    font-size: 28px;
+h1, h2 {
+    font-size: var(--tamanho-titulo);
+    font-weight: 600;
  
 }
 
+button, input, select, textarea {
+    font-family: inherit;
 
-.cabecalho h1 {
-    font-size: 24px;
 }
+
