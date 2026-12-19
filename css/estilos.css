@@ -116,3 +116,89 @@ button, input, select, textarea {
     border-top: 1px solid var(--cor-borda);
 }
 
+
+.barra-lateral ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.barra-lateral li {
+    margin-bottom: var(--espacamento-xs);
+}
+
+.barra-lateral ul ul {
+    padding-left: var(--espacamento-padrao); 
+}
+
+/*Hierarquia de tipográfica*/
+
+.barra-lateral > nav > ul {
+    font-size: var(--tamanho-menu);
+    font-weight: 600;
+}
+
+.barra-lateral ul ul {
+    font-size: var(--tamanho-submenu);
+    font-weight: 500;
+}
+
+.barra-lateral ul ul ul {
+    font-size: var(--tamanho-item-aninhado);
+    font-weight: 400;
+}
+
+
+.barra-lateral a {
+    display: block;
+    padding: var(--espacamento-sm);
+    color: var(--cor-texto-secundario);
+    text-decoration: none;
+    border-radius: var(--raio-sm);
+}
+
+
+.barra-lateral a:hover {
+    background-color: var(--cor-realce);
+    color: var(--cor-acao);
+}
+
+
+.barra-lateral a:focus-visible {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+
+
+/*Componentes interativos - Botões */
+
+button  {
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    padding: var(--espacamento-sm) var(--espacamento-md);
+    cursor: pointer;
+}
+
+
+button:hover {
+    background-color: var(--cor-realce);
+    border-color: var(--cor-acao);
+}
+
+
+button:focus-visible {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+
+button:disabled {
+    opacity: 0.5; 
+    cursor: not-allowed;
+
+}
+
+
