@@ -1,4 +1,8 @@
+// CMS - MVP 01 - Customer Management
+// Controle da interface integrada à API REST
+
 console.log("CMS - JavaScript Inicializado");
+
 
 // Controle de temas
 
@@ -7,112 +11,205 @@ const raiz = document.documentElement;
 const botaoTema = document.getElementById("alternar-tema");
 
 botaoTema.addEventListener("click", function () {
-  
-  if (raiz.dataset.tema === "claro") {
 
-    raiz.dataset.tema = "escuro";
-    
-  }
-
-  else {
-    
-    raiz.dataset.tema = "claro";
-  
-    }
+    raiz.dataset.tema =
+        raiz.dataset.tema === "claro"
+            ? "escuro"
+            : "claro";
 
 });
 
 
-// Controle de navegação do menu lateral
+// Controle de navegação
 
 const paginas = document.querySelectorAll(".pagina");
-
 const linksMenu = document.querySelectorAll(".link-menu");
 
 function exibirPagina(idPagina) {
 
     paginas.forEach(function (pagina) {
-        pagina.classList.toggle("ativa", pagina.id === idPagina);
+
+        pagina.classList.toggle(
+            "ativa",
+            pagina.id === idPagina
+        );
 
     });
 
     linksMenu.forEach(function (link) {
-        
+
         link.classList.toggle(
             "ativo",
             link.getAttribute("href") === "#" + idPagina
-        )
-    })
+        );
+
+    });
+
 }
 
-
-// Navegação pelo endereço da página 
 
 function navegarPeloHash() {
 
     const idPagina = window.location.hash.slice(1);
-
     const destino = document.getElementById(idPagina);
 
     if (destino && destino.classList.contains("pagina")) {
+
         exibirPagina(idPagina);
 
-    }
-
-    else {
+    } else {
 
         exibirPagina("visao-geral");
-    
-        if (idPagina){
-            
-            window.location.replace("#visao-geral");
-        
-        }    
-    }
-}    
 
+        if (idPagina) {
+
+            window.location.replace("#visao-geral");
+
+        }
+
+    }
+
+}
 
 window.addEventListener("hashchange", navegarPeloHash);
 
 navegarPeloHash();
 
 
+// Elementos do formulário
 
-// Atualização dos indicadores de visão geral
+const modalOrganizacao =
+    document.getElementById("modal-organizacao");
 
-function atualizarIndicadoresClientes(){
+const formularioOrganizacao =
+    document.getElementById("formulario-organizacao");
 
-    const indicadores = obterIndicadoresClientes();
+const botaoNovaOrganizacao =
+    document.getElementById("nova-organizacao");
 
-    document.getElementById("total-clientes").textContent = indicadores.total_clientes;
+const botaoCancelarOrganizacao =
+    document.getElementById("cancelar-organizacao");
 
-    document.getElementById("clientes-ativos").textContent = indicadores.clientes_ativos;
+const campoSegmento =
+    document.getElementById("segmento");
 
-    document.getElementById("clientes-inativos").textContent = indicadores.clientes_inativos;
+const campoUf =
+    document.getElementById("uf");
 
+const campoRegiao =
+    document.getElementById("regiao");
+
+const mensagemFormulario =
+    document.getElementById("mensagem-formulario");
+
+const tituloModalOrganizacao =
+    document.getElementById("titulo-modal-organizacao");
+
+const botaoSalvarOrganizacao =
+    document.getElementById("salvar-organizacao");
+
+const botaoEditarOrganizacao =
+    document.getElementById("editar-organizacao");
+
+const botaoExcluirOrganizacao =
+    document.getElementById("excluir-organizacao");
+
+
+// Estado da interface
+
+let cadastroAlterado = false;
+
+let modoFormularioOrganizacao = "cadastro";
+
+let idOrganizacaoSelecionada = null;
+
+let segmentoOriginal = null;
+
+let operacaoEmAndamento = false;
+
+
+// Controle centralizado de operações assíncronas
+
+async function executarOperacao(operacao) {
+
+    if (operacaoEmAndamento) {
+
+        return;
+
+    }
+
+    operacaoEmAndamento = true;
+
+    try {
+
+        await operacao();
+
+    } catch (erro) {
+
+        if (modalOrganizacao.open) {
+
+            mensagemFormulario.textContent = erro.message;
+
+        } else {
+
+            window.alert(erro.message);
+
+        }
+
+    } finally {
+
+        operacaoEmAndamento = false;
+
+    }
 
 }
 
-atualizarIndicadoresClientes();
+
+// Atualização dos indicadores
+
+async function atualizarIndicadoresClientes() {
+
+    const indicadores = await obterIndicadoresClientes();
+
+    document.getElementById("total-clientes").textContent =
+        indicadores.total_clientes;
+
+    document.getElementById("clientes-ativos").textContent =
+        indicadores.clientes_ativos;
+
+    document.getElementById("clientes-inativos").textContent =
+        indicadores.clientes_inativos;
+
+}
 
 
 // Renderização da tabela de organizações
 
-function renderizarOrganizacoes(){
+async function renderizarOrganizacoes() {
 
-    const clientes = listarClientes();
+    const [clientes, segmentos] = await Promise.all([
 
-    const corpoTabela = document.getElementById("corpo-tabela-organizacoes");
+        listarClientes(),
+        listarSegmentos()
+
+    ]);
+
+    const corpoTabela =
+        document.getElementById("corpo-tabela-organizacoes");
 
     corpoTabela.textContent = "";
 
-    clientes.forEach(function (cliente) {
+    for (const cliente of clientes) {
 
-        const segmento = buscarSegmentoPorId(cliente.id_segmento);
+        const segmento = await buscarSegmentoPorId(
+            cliente.id_segmento,
+            segmentos
+        );
 
         const linha = document.createElement("tr");
 
         const valores = [
+
             cliente.id_cliente,
             cliente.razao_social,
             cliente.nome_fantasia,
@@ -120,15 +217,19 @@ function renderizarOrganizacoes(){
             segmento ? segmento.nome_segmento : "não informado",
             cliente.uf,
             cliente.regiao,
-            cliente.situacao,
+            cliente.situacao
+
         ];
 
-        valores.forEach(function(valor) {
-            const celula = document.createElement("td");
-            celula.textContent = valor;
-            linha.appendChild(celula);
-        });
+        for (const valor of valores) {
 
+            const celula = document.createElement("td");
+
+            celula.textContent = valor ?? "";
+
+            linha.appendChild(celula);
+
+        }
 
         const celulaAcoes = document.createElement("td");
 
@@ -140,7 +241,11 @@ function renderizarOrganizacoes(){
 
         botaoConsultar.addEventListener("click", function () {
 
-            consultarOrganizacao(cliente.id_cliente);
+            executarOperacao(function () {
+
+                return consultarOrganizacao(cliente.id_cliente);
+
+            });
 
         });
 
@@ -150,56 +255,54 @@ function renderizarOrganizacoes(){
 
         corpoTabela.appendChild(linha);
 
-
-        corpoTabela.appendChild(linha);
-
-    });
+    }
 
 }
 
-renderizarOrganizacoes();
 
+// Atualização dos dados da interface
 
+async function atualizarInterface() {
 
+    const resultados = await Promise.allSettled([
 
+        renderizarOrganizacoes(),
+        atualizarIndicadoresClientes()
 
-// Cadastro de organizações - Elementos do DOM
+    ]);
 
-const modalOrganizacao = document.getElementById("modal-organizacao");
+    const falha = resultados.find(
+        resultado => resultado.status === "rejected"
+    );
 
-const formularioOrganizacao = document.getElementById("formulario-organizacao");
+    if (falha) {
 
-const botaoNovaOrganizacao = document.getElementById("nova-organizacao");
+        throw falha.reason;
 
-const botaoCancelarOrganizacao = document.getElementById("cancelar-organizacao");
+    }
 
-const campoSegmento = document.getElementById("segmento");
-
-const campoUf = document.getElementById("uf");
-
-const campoRegiao = document.getElementById("regiao");
-
-const mensagemFormulario = document.getElementById("mensagem-formulario");
-
-let cadastroAlterado = false;
-
+}
 
 
 // Carregamento dos segmentos
 
-function carregarSegmentosFormulario() {
+async function carregarSegmentosFormulario() {
+
+    const segmentos = await listarSegmentos();
 
     campoSegmento.innerHTML = "";
 
     campoSegmento.add(new Option("Selecione", ""));
 
-    for (const segmento of listarSegmentos()) {
+    for (const segmento of segmentos) {
 
         campoSegmento.add(
+
             new Option(
                 segmento.nome_segmento,
                 segmento.id_segmento
             )
+
         );
 
     }
@@ -224,37 +327,104 @@ function carregarUfsFormulario() {
 }
 
 
-// Preenchimento automático da região
-
 campoUf.addEventListener("change", function () {
 
-    campoRegiao.value = obterRegiaoPorUf(campoUf.value) || "";
+    campoRegiao.value =
+        obterRegiaoPorUf(campoUf.value) || "";
 
 });
+
+
+// Configuração dos modos do formulário
+
+function definirModoFormularioOrganizacao(modo) {
+
+    modoFormularioOrganizacao = modo;
+
+    const modoConsulta = modo === "consulta";
+
+    const modoEdicao = modo === "edicao";
+
+    const gruposCampos =
+        formularioOrganizacao.querySelectorAll("fieldset");
+
+    for (const grupo of gruposCampos) {
+
+        grupo.disabled = modoConsulta;
+
+    }
+
+    const campos =
+        formularioOrganizacao.querySelectorAll(
+            "fieldset input, fieldset select, fieldset textarea"
+        );
+
+    for (const campo of campos) {
+
+        campo.disabled =
+            modoEdicao && campo !== campoSegmento;
+
+    }
+
+    if (modoConsulta) {
+
+        tituloModalOrganizacao.textContent =
+            "Consultar organização";
+
+    } else if (modoEdicao) {
+
+        tituloModalOrganizacao.textContent =
+            "Editar organização";
+
+    } else {
+
+        tituloModalOrganizacao.textContent =
+            "Cadastrar organização";
+
+    }
+
+    botaoEditarOrganizacao.hidden = !modoConsulta;
+
+    botaoExcluirOrganizacao.hidden = !modoConsulta;
+
+    botaoSalvarOrganizacao.hidden = modoConsulta;
+
+    botaoCancelarOrganizacao.textContent =
+        modoConsulta ? "Fechar" : "Cancelar";
+
+}
 
 
 // Abertura do formulário de cadastro
 
 botaoNovaOrganizacao.addEventListener("click", function () {
 
-    definirModoFormularioOrganizacao("cadastro");
-    
-    formularioOrganizacao.reset();
+    executarOperacao(async function () {
 
-    mensagemFormulario.textContent = "";
+        definirModoFormularioOrganizacao("cadastro");
 
-    carregarSegmentosFormulario();
+        formularioOrganizacao.reset();
 
-    carregarUfsFormulario();
+        mensagemFormulario.textContent = "";
 
-    cadastroAlterado = false;
+        await carregarSegmentosFormulario();
 
-    modalOrganizacao.showModal();
+        carregarUfsFormulario();
+
+        cadastroAlterado = false;
+
+        idOrganizacaoSelecionada = null;
+
+        segmentoOriginal = null;
+
+        modalOrganizacao.showModal();
+
+    });
 
 });
 
 
-// Monitoramento de alterações no formulário
+// Monitoramento de alterações
 
 formularioOrganizacao.addEventListener("input", function () {
 
@@ -269,276 +439,30 @@ formularioOrganizacao.addEventListener("change", function () {
 });
 
 
-// Cancelamento do cadastro
+// Consulta de organização
 
-function cancelarCadastroOrganizacao() {
+async function consultarOrganizacao(idCliente) {
 
-    // Trata especificamente o cancelamento da edição cadastral
+    const cliente = await buscarClientePorId(idCliente);
 
-    if (modoFormularioOrganizacao === "edicao") {
+    if (!cliente) {
 
-    const cliente =
-        buscarClientePorId(idOrganizacaoSelecionada);
-
-    const existemAlteracoes = cliente
-        ? Number(campoSegmento.value) !== cliente.id_segmento
-        : cadastroAlterado;
-
-    if (existemAlteracoes) {
-
-        const confirmar = window.confirm(
-            "Existem alterações não salvas. Deseja cancelar a edição?"
-        );
-
-        if (!confirmar) {
-            return;
-        }
-    }
-
-   
-   
-   
-   
-    // Descarta as alterações e retorna aos dados originais
-
-    cadastroAlterado = false;
-
-    consultarOrganizacao(idOrganizacaoSelecionada);
-
-    return;
-    }
-
-    if (cadastroAlterado) {
-
-        const confirmar = window.confirm(
-            "Existem alterações não salvas. Deseja cancelar o cadastro?"
-        );
-
-        if (!confirmar) {
-            return;
-        }
+        throw new Error("Organização não encontrada.");
 
     }
+
+    await carregarSegmentosFormulario();
 
     formularioOrganizacao.reset();
 
-    cadastroAlterado = false;
-
-    modalOrganizacao.close();
-
-}
-
-
-botaoCancelarOrganizacao.addEventListener(
-    "click",
-    cancelarCadastroOrganizacao
-);
-
-
-// Tratamento da tecla ESC
-
-modalOrganizacao.addEventListener("cancel", function (evento) {
-
-    evento.preventDefault();
-
-    cancelarCadastroOrganizacao();
-
-});
-
-
-
-// Salvamento de uma nova organização
-
-formularioOrganizacao.addEventListener("submit", function (evento) {
-
-    evento.preventDefault();
-
-    // Direciona o salvamento conforme o modo de operação
-
-    if (modoFormularioOrganizacao === "edicao") {
-        salvarEdicaoOrganizacao();
-        return;
-    }
-
-    // Impede salvamento durante a consulta
-
-    if (modoFormularioOrganizacao !== "cadastro") {
-        return;
-    }
-
-
-
-
-
-
-
-    mensagemFormulario.textContent = "";
-
-    const dados = Object.fromEntries(
-        new FormData(formularioOrganizacao)
-    );
-
-    const primeiraConfirmacao = window.confirm(
-        "Confirma os dados informados?"
-    );
-
-    if (!primeiraConfirmacao) {
-        return;
-    }
-
-    const segundaConfirmacao = window.confirm(
-        "Deseja efetivar o cadastro da organização?"
-    );
-
-    if (!segundaConfirmacao) {
-        return;
-    }
-
-    try {
-
-        cadastrarCliente(dados);
-
-    } catch (erro) {
-
-        mensagemFormulario.textContent = erro.message;
-
-        return;
-
-    }
-
-
-
-
-    formularioOrganizacao.reset();
-
-    cadastroAlterado = false;
-
-    modalOrganizacao.close();
-
-    renderizarOrganizacoes();
-
-    atualizarIndicadoresClientes();
-
-    window.alert(
-        "Organização cadastrada com sucesso. Aguardando aprovação cadastral."
-    );
-
-});
-
-    // Controle dos modos de operação do formulário de organizações
-
-
-    let modoFormularioOrganizacao = "cadastro";
-
-    const tituloModalOrganizacao =
-        document.getElementById("titulo-modal-organizacao");
-
-    const botaoSalvarOrganizacao =
-        document.getElementById("salvar-organizacao");
-
-
-    // Referência ao botão de edição cadastral
-
-    const botaoEditarOrganizacao =
-        document.getElementById("editar-organizacao");
-
-    
-    // Obtém a referência ao botão de exclusão de organização.
-    
-    const botaoExcluirOrganizacao = document.getElementById(
-    "excluir-organizacao"
-    );
-    
-    
-    // Identifica a organização selecionada para consulta ou edição
-
-    let idOrganizacaoSelecionada = null;    
-
-
-
-    // Configura o formulário nos modos de cadastro, consulta e edição
-
-    function definirModoFormularioOrganizacao(modo) {
-
-    modoFormularioOrganizacao = modo;
-
-    const modoConsulta = modo === "consulta";
-    const modoEdicao = modo === "edicao";
-
-    // Bloqueia todos os grupos de campos durante a consulta
-
-    const gruposCampos =
-        formularioOrganizacao.querySelectorAll("fieldset");
-
-    for (const grupo of gruposCampos) {
-        grupo.disabled = modoConsulta;
-    }
-
-    // Na edição, permite a alteração somente do segmento
-
-    const campos =
-        formularioOrganizacao.querySelectorAll(
-            "fieldset input, fieldset select, fieldset textarea"
-        );
-
-    for (const campo of campos) {
-        campo.disabled =
-            modoEdicao && campo !== campoSegmento;
-    }
-
-    // Atualiza o título conforme o modo de operação
-
-    if (modoConsulta) {
-        tituloModalOrganizacao.textContent =
-            "Consultar organização";
-    } else if (modoEdicao) {
-        tituloModalOrganizacao.textContent =
-            "Editar organização";
-    } else {
-        tituloModalOrganizacao.textContent =
-            "Cadastrar organização";
-    }
-
-    // Controla a visibilidade dos botões de ação
-
-    botaoEditarOrganizacao.hidden = !modoConsulta;
-
-    
-    // Disponibiliza a exclusão somente no modo de consulta.
-    
-    botaoExcluirOrganizacao.hidden = !modoConsulta;
-
-
-    botaoSalvarOrganizacao.hidden = modoConsulta;
-
-    
-    botaoCancelarOrganizacao.textContent =
-        modoConsulta ? "Fechar" : "Cancelar";
-    }
-
-
-    // Consulta os dados da organização selecionada e exibe o modal em modo somente leitura
-
-    function consultarOrganizacao(idCliente) {
-
-        const cliente = buscarClientePorId(idCliente);
-
-        if (!cliente) {
-            window.alert("Organização não encontrada.");
-            return;
-        }
-
-    
-    
-    formularioOrganizacao.reset();
-
-    carregarSegmentosFormulario();
     carregarUfsFormulario();
 
     const endereco = cliente.endereco_oficial || {};
+
     const contato = cliente.contato_oficial || {};
 
     const dados = {
+
         cnpj: cliente.cnpj,
         razao_social: cliente.razao_social,
         nome_fantasia: cliente.nome_fantasia,
@@ -553,6 +477,7 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
         regiao: cliente.regiao,
         email: contato.email,
         telefone: contato.telefone
+
     };
 
     for (const [nome, valor] of Object.entries(dados)) {
@@ -561,209 +486,372 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
             formularioOrganizacao.elements.namedItem(nome);
 
         if (campo) {
+
             campo.value = valor ?? "";
+
         }
+
     }
 
     mensagemFormulario.textContent =
         "Situação: " + cliente.situacao;
 
     if (cliente.situacao_aprovacao) {
+
         mensagemFormulario.textContent +=
             " | Aprovação: " + cliente.situacao_aprovacao;
+
     }
 
     if (!cliente.endereco_oficial) {
+
         mensagemFormulario.textContent +=
             " | Endereço oficial não informado.";
+
     }
 
     cadastroAlterado = false;
 
-    // Registra a organização selecionada para eventual edição
-
     idOrganizacaoSelecionada = cliente.id_cliente;
+
+    segmentoOriginal = cliente.id_segmento;
 
     definirModoFormularioOrganizacao("consulta");
 
-    // Abre o modal somente quando ainda estiver fechado
-
     if (!modalOrganizacao.open) {
+
         modalOrganizacao.showModal();
+
     }
 
     botaoCancelarOrganizacao.focus();
 
+}
 
+
+// Cancelamento do formulário
+
+async function cancelarCadastroOrganizacao() {
+
+    if (modoFormularioOrganizacao === "edicao") {
+
+        const existemAlteracoes =
+            Number(campoSegmento.value) !== segmentoOriginal;
+
+        if (existemAlteracoes) {
+
+            const confirmar = window.confirm(
+                "Existem alterações não salvas. Deseja cancelar a edição?"
+            );
+
+            if (!confirmar) {
+
+                return;
+
+            }
+
+        }
+
+        await consultarOrganizacao(idOrganizacaoSelecionada);
+
+        return;
+
+    }
+
+    if (
+        modoFormularioOrganizacao === "cadastro"
+        && cadastroAlterado
+    ) {
+
+        const confirmar = window.confirm(
+            "Existem alterações não salvas. Deseja cancelar o cadastro?"
+        );
+
+        if (!confirmar) {
+
+            return;
+
+        }
+
+    }
+
+    formularioOrganizacao.reset();
+
+    cadastroAlterado = false;
+
+    modalOrganizacao.close();
 
 }
 
 
+botaoCancelarOrganizacao.addEventListener("click", function () {
 
-    // Alterna o formulário de consulta para o modo de edição
+    executarOperacao(cancelarCadastroOrganizacao);
 
-    botaoEditarOrganizacao.addEventListener("click", function () {
-
-        if (modoFormularioOrganizacao !== "consulta") {
-            return;
-        }
-
-        cadastroAlterado = false;
-
-        mensagemFormulario.textContent = "";
-
-        definirModoFormularioOrganizacao("edicao");
-
-        campoSegmento.focus();
-    });
+});
 
 
-    // Valida e salva as alterações cadastrais autorizadas
+modalOrganizacao.addEventListener("cancel", function (evento) {
 
-    function salvarEdicaoOrganizacao() {
+    evento.preventDefault();
 
-        mensagemFormulario.textContent = "";
+    executarOperacao(cancelarCadastroOrganizacao);
 
-        // Recupera a organização selecionada
+});
 
-        const cliente =
-            buscarClientePorId(idOrganizacaoSelecionada);
 
-        if (!cliente) {
-            mensagemFormulario.textContent =
-                "Organização não encontrada.";
-            return;
-        }
+// Atualização após gravação confirmada
 
-        // Recupera e valida o segmento selecionado
+async function concluirOperacao(mensagem, idConsulta = null) {
 
-        const idSegmento = Number(campoSegmento.value);
+    let aviso = "";
 
-        if (!buscarSegmentoPorId(idSegmento)) {
-            mensagemFormulario.textContent =
-                "Selecione um segmento válido.";
-            return;
-        }
+    try {
 
-        // Impede salvamento quando não existem alterações
+        await atualizarInterface();
 
-        if (cliente.id_segmento === idSegmento) {
-            mensagemFormulario.textContent =
-                "Nenhuma alteração cadastral realizada.";
-            return;
-        }
+    } catch (erro) {
 
-        // Solicita a primeira confirmação de salvamento
+        aviso = "\nNão foi possível atualizar a interface. " +
+            "Recarregue a página.";
 
-        const primeiraConfirmacao =
-            window.confirm("Confirma os dados alterados?");
-
-        if (!primeiraConfirmacao) {
-            return;
-        }
-
-        // Solicita a confirmação definitiva de salvamento
-
-        const segundaConfirmacao =
-            window.confirm("Deseja salvar as alterações cadastrais?");
-
-        if (!segundaConfirmacao) {
-            return;
-        }
-
-        // Executa a atualização exclusivamente pelo serviço autorizado
-
-        try {
-
-            atualizarCliente(idOrganizacaoSelecionada, {
-                id_segmento: idSegmento
-            });
-
-        } catch (erro) {
-
-            mensagemFormulario.textContent = erro.message;
-            return;
-        }
-
-        // Atualiza a interface após o salvamento
-
-        cadastroAlterado = false;
-
-        renderizarOrganizacoes();
-        atualizarIndicadoresClientes();
-
-        // Restabelece o modo de consulta com os dados atualizados
-
-        consultarOrganizacao(idOrganizacaoSelecionada);
-
-        window.alert("Organização atualizada com sucesso.");
     }
 
+    if (idConsulta !== null) {
 
-        // Controla o fluxo de exclusão da organização selecionada.
-         botaoExcluirOrganizacao.addEventListener("click", function () {
+        try {
 
-        // Restringe a exclusão ao modo de consulta.
-        if (modoFormularioOrganizacao !== "consulta") {
+            await consultarOrganizacao(idConsulta);
+
+        } catch (erro) {
+
+            modalOrganizacao.close();
+
+            aviso = "\nNão foi possível recarregar os dados. " +
+                "Recarregue a página.";
+
+        }
+
+    }
+
+    window.alert(mensagem + aviso);
+
+}
+
+
+// Cadastro e direcionamento da edição
+
+formularioOrganizacao.addEventListener("submit", function (evento) {
+
+    evento.preventDefault();
+
+    executarOperacao(async function () {
+
+        if (modoFormularioOrganizacao === "edicao") {
+
+            await salvarEdicaoOrganizacao();
+
             return;
+
+        }
+
+        if (modoFormularioOrganizacao !== "cadastro") {
+
+            return;
+
         }
 
         mensagemFormulario.textContent = "";
 
-        // Recupera a organização atualmente selecionada.
-        const cliente = buscarClientePorId(idOrganizacaoSelecionada);
-
-        if (!cliente) {
-            mensagemFormulario.textContent =
-                "Organização não encontrada.";
-            return;
-        }
-
-        // Impede a exclusão de organizações que não estejam inativas.
-        if (cliente.situacao !== "inativo") {
-            mensagemFormulario.textContent =
-                "Somente organizações inativas podem ser excluídas.";
-            return;
-        }
-
-        // Solicita a primeira confirmação, identificando a organização.
-        const primeiraConfirmacao = window.confirm(
-            "Deseja excluir a organização " + cliente.razao_social + "?"
+        const dados = Object.fromEntries(
+            new FormData(formularioOrganizacao)
         );
 
-        if (!primeiraConfirmacao) {
-            return;
+        if (!validarCnpj(dados.cnpj)) {
+
+            throw new Error("CNPJ inválido.");
+
         }
 
-        // Solicita a confirmação definitiva da exclusão.
-        const segundaConfirmacao = window.confirm(
-            "Confirma a exclusão definitiva desta organização?"
-        );
+        if (!window.confirm("Confirma os dados informados?")) {
 
-        if (!segundaConfirmacao) {
             return;
+
         }
 
-        // Executa a exclusão pela camada de serviços.
-        try {
-            excluirCliente(cliente.id_cliente);
-        } catch (erro) {
-            mensagemFormulario.textContent = erro.message;
+        if (!window.confirm(
+            "Deseja efetivar o cadastro da organização?"
+        )) {
+
             return;
+
         }
 
-        // Limpa o estado e encerra o modal.
-        cadastroAlterado = false;
-        idOrganizacaoSelecionada = null;
+        await cadastrarCliente(dados);
+
         formularioOrganizacao.reset();
+
+        cadastroAlterado = false;
+
         modalOrganizacao.close();
 
-        // Atualiza a tabela e os indicadores da aplicação.
-        renderizarOrganizacoes();
-        atualizarIndicadoresClientes();
-
-        // Comunica a conclusão da operação.
-        window.alert("Organização excluída com sucesso.");
+        await concluirOperacao(
+            "Organização cadastrada com sucesso. " +
+            "Aguardando aprovação cadastral."
+        );
 
     });
 
+});
+
+
+// Abertura do modo de edição
+
+botaoEditarOrganizacao.addEventListener("click", function () {
+
+    if (
+        operacaoEmAndamento
+        || modoFormularioOrganizacao !== "consulta"
+    ) {
+
+        return;
+
+    }
+
+    cadastroAlterado = false;
+
+    mensagemFormulario.textContent = "";
+
+    definirModoFormularioOrganizacao("edicao");
+
+    campoSegmento.focus();
+
+});
+
+
+// Salvamento da edição
+
+async function salvarEdicaoOrganizacao() {
+
+    mensagemFormulario.textContent = "";
+
+    const idSegmento = Number(campoSegmento.value);
+
+    if (!Number.isInteger(idSegmento) || idSegmento <= 0) {
+
+        throw new Error("Selecione um segmento válido.");
+
+    }
+
+    if (segmentoOriginal === idSegmento) {
+
+        mensagemFormulario.textContent =
+            "Nenhuma alteração cadastral realizada.";
+
+        return;
+
+    }
+
+    if (!window.confirm("Confirma os dados alterados?")) {
+
+        return;
+
+    }
+
+    if (!window.confirm(
+        "Deseja salvar as alterações cadastrais?"
+    )) {
+
+        return;
+
+    }
+
+    await atualizarCliente(idOrganizacaoSelecionada, {
+
+        id_segmento: idSegmento
+
+    });
+
+    cadastroAlterado = false;
+
+    await concluirOperacao(
+        "Organização atualizada com sucesso.",
+        idOrganizacaoSelecionada
+    );
+
+}
+
+
+// Exclusão de organização
+
+botaoExcluirOrganizacao.addEventListener("click", function () {
+
+    executarOperacao(async function () {
+
+        if (modoFormularioOrganizacao !== "consulta") {
+
+            return;
+
+        }
+
+        mensagemFormulario.textContent = "";
+
+        const cliente = await buscarClientePorId(
+            idOrganizacaoSelecionada
+        );
+
+        if (!cliente) {
+
+            throw new Error("Organização não encontrada.");
+
+        }
+
+        if (cliente.situacao !== "inativo") {
+
+            throw new Error(
+                "Somente organizações inativas podem ser excluídas."
+            );
+
+        }
+
+        if (!window.confirm(
+            "Deseja excluir a organização " +
+            cliente.razao_social + "?"
+        )) {
+
+            return;
+
+        }
+
+        if (!window.confirm(
+            "Confirma a exclusão definitiva desta organização?"
+        )) {
+
+            return;
+
+        }
+
+        await excluirCliente(cliente.id_cliente);
+
+        cadastroAlterado = false;
+
+        idOrganizacaoSelecionada = null;
+
+        segmentoOriginal = null;
+
+        formularioOrganizacao.reset();
+
+        modalOrganizacao.close();
+
+        await concluirOperacao(
+            "Organização excluída com sucesso."
+        );
+
+    });
+
+});
+
+
+// Inicialização dos dados reais da aplicação
+
+executarOperacao(atualizarInterface);
