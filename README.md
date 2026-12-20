@@ -1,79 +1,129 @@
 # CMS — Contract Management Suite
 
-## MVP 01 — Customer Management | Backend
+## MVP 01 — Customer Management | Frontend
 
 Projeto acadêmico desenvolvido no curso de pós-graduação
 em Desenvolvimento Full Stack da PUC-Rio.
 
 ## Objetivo
 
-Disponibilizar uma API REST para o gerenciamento de
-organizações clientes, contemplando cadastro, consulta,
-atualização, exclusão, indicadores gerenciais e persistência
-relacional de dados.
+Disponibilizar uma interface web para o gerenciamento de
+organizações clientes, permitindo cadastro, consulta,
+atualização, exclusão e acompanhamento de indicadores
+gerenciais.
+
+A aplicação consome uma API REST desenvolvida em Flask,
+mantida em um repositório independente.
 
 ## Tecnologias utilizadas
 
-- Python 3.14.4
-- Flask 3.1.3
-- SQLite
-- SQLAlchemy Core 2.1.10
-- Flask-CORS 6.0.5
-- OpenAPI 3.0.3
-- Flask-Swagger-UI 5.36.0
-- Pytest 9.2.0
+- HTML5
+- CSS3
+- JavaScript Vanilla
+- Fetch API
+- JSON
+- HTTP e REST
 
-As dependências estão registradas no arquivo
-`requirements.txt`.
+O frontend não depende de frameworks JavaScript,
+gerenciadores de pacotes ou processos de compilação.
+
+## Funcionalidades implementadas
+
+- Visão geral dos clientes cadastrados.
+- Indicadores de clientes ativos e inativos.
+- Listagem de organizações.
+- Cadastro de organizações.
+- Consulta de dados cadastrais.
+- Atualização do segmento econômico.
+- Exclusão de organizações inativas.
+- Cadastro de endereço e contato oficiais.
+- Derivação da região a partir da unidade federativa.
+- Alternância entre temas claro e escuro.
+- Confirmação de operações cadastrais.
+- Tratamento de erros retornados pela API.
+- Tratamento de indisponibilidade do servidor.
 
 ## Arquitetura
 
-O backend possui repositório independente do frontend
-e disponibiliza serviços por meio de uma API REST.
-
-### Estrutura do projeto
+A aplicação utiliza uma arquitetura cliente-servidor,
+com separação entre apresentação, comunicação HTTP,
+regras de negócio e persistência de dados.
 
 ```text
-cms-mvp01-backend/
-├── app.py
-├── banco.py
-├── modelos.py
-├── servicos.py
-├── documentacao.py
-├── testes/
-│   ├── test_integridade.py
-│   └── test_unidades.py
-├── requirements.txt
+Frontend
+HTML / CSS / JavaScript
+         |
+         | HTTP / REST / JSON
+         |
+Backend
+Flask / SQLAlchemy Core
+         |
+         |
+Banco de dados
+SQLite
+```
+
+### Principais arquivos
+
+```text
+cms-mvp01-frontend/
+├── index.html
+├── css/
+│   └── estilos.css
+├── js/
+│   ├── aplicacao.js
+│   ├── servicos.js
+│   └── dados.js
 ├── .gitignore
 └── README.md
 ```
 
 ### Responsabilidades
 
-- `app.py`: aplicação Flask, rotas REST, CORS e erros HTTP.
-- `banco.py`: conexão, inicialização e persistência SQLite.
-- `modelos.py`: definição das tabelas e restrições relacionais.
-- `servicos.py`: operações CRUD, validações e regras de negócio.
-- `documentacao.py`: especificação OpenAPI e Swagger UI.
-- `testes/`: testes unitários e de integração automatizados.
+- `index.html`: estrutura semântica e interface da aplicação.
+- `css/estilos.css`: estilos, layout, componentes e temas.
+- `js/aplicacao.js`: comportamento da interface, navegação,
+  formulários e operações cadastrais.
+- `js/servicos.js`: comunicação assíncrona com a API REST.
+- `js/dados.js`: arquivo legado da etapa inicial de
+  desenvolvimento, não utilizado pela aplicação integrada.
+
+As regras de negócio e a persistência definitiva dos dados
+são de responsabilidade do backend.
 
 ## Instalação
 
-### 1. Clonar o repositório
+### 1. Clonar o repositório frontend
+
+```bash
+git clone https://github.com/georgedealmeidamenezes/cms-mvp01-frontend.git
+```
+
+### 2. Clonar o repositório backend
 
 ```bash
 git clone https://github.com/georgedealmeidamenezes/cms-mvp01-backend.git
+```
 
+Os dois repositórios são independentes.
+
+## Execução
+
+### 1. Preparar o backend
+
+Acesse o diretório do backend:
+
+```bash
 cd cms-mvp01-backend
 ```
 
-### 2. Criar o ambiente virtual
+Crie o ambiente virtual:
 
 ```bash
 python3 -m venv .venv
 ```
 
-### 3. Ativar o ambiente virtual
+Ative o ambiente virtual.
 
 Linux ou macOS:
 
@@ -88,141 +138,163 @@ Windows PowerShell:
 ```
 
 No Windows, caso o comando `python3` não esteja disponível,
-utilize `python` ou `py` para criar o ambiente virtual.
+utilize `python` ou `py`.
 
-### 4. Instalar as dependências
+Instale as dependências:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Execução
-
-Com o ambiente virtual ativo, execute:
+Inicie o servidor Flask:
 
 ```bash
 python app.py
 ```
 
-A aplicação estará disponível em:
+A API estará disponível em:
 
 http://127.0.0.1:5000
 
-O banco de dados SQLite (`cms.db`) será criado
-automaticamente na primeira execução.
+Mantenha o servidor em execução durante a utilização
+do frontend.
 
-Os quatro segmentos econômicos serão inicialmente
-cadastrados, sem inclusão automática de clientes fictícios.
+### 2. Executar o frontend
 
-O arquivo do banco de dados não é versionado no GitHub.
+Abra o arquivo `index.html`, localizado no diretório
+`cms-mvp01-frontend`, diretamente no navegador.
 
-## Documentação Swagger/OpenAPI
+Não é necessário instalar dependências adicionais
+ou executar um servidor web para o frontend.
 
-A documentação interativa está disponível em:
+Opcionalmente, pode ser utilizada a extensão Live Server
+do Visual Studio Code na porta 5500.
 
-http://127.0.0.1:5000/api/docs/
+## Integração com a API REST
 
-A especificação OpenAPI está disponível em:
+Endereço base:
 
-http://127.0.0.1:5000/openapi.json
-
-O Swagger UI permite consultar e executar as operações
-da API diretamente pelo navegador.
-
-## Endpoints REST
+```text
+http://127.0.0.1:5000/api/v1
+```
 
 | Método | Endpoint | Finalidade |
 |---|---|---|
-| GET | `/api/v1/clientes` | Listar clientes |
-| POST | `/api/v1/clientes` | Cadastrar cliente |
-| GET | `/api/v1/clientes/{id_cliente}` | Consultar cliente |
-| PUT | `/api/v1/clientes/{id_cliente}` | Atualizar segmento |
-| DELETE | `/api/v1/clientes/{id_cliente}` | Excluir cliente inativo |
-| GET | `/api/v1/segmentos-clientes` | Listar segmentos |
-| GET | `/api/v1/clientes/resumo` | Consultar indicadores |
+| GET | `/clientes` | Listar clientes |
+| POST | `/clientes` | Cadastrar cliente |
+| GET | `/clientes/{id_cliente}` | Consultar cliente |
+| PUT | `/clientes/{id_cliente}` | Atualizar segmento |
+| DELETE | `/clientes/{id_cliente}` | Excluir cliente inativo |
+| GET | `/segmentos-clientes` | Listar segmentos |
+| GET | `/clientes/resumo` | Consultar indicadores |
 
-A API disponibiliza sete operações de negócio distribuídas
-em quatro caminhos distintos.
+A comunicação utiliza Fetch API, operações assíncronas
+e troca de dados no formato JSON.
 
-## Modelo de dados
+O backend possui configuração CORS para permitir
+a execução local do frontend.
 
-O banco utiliza duas tabelas relacionais:
+## Documentação da API
 
-- `segmentos`: classificação econômica dos clientes.
-- `clientes`: identificação, endereço oficial, contato
-  oficial, situação cadastral e controle temporal.
+Swagger UI:
 
-O relacionamento entre segmentos e clientes é do tipo 1:N.
+http://127.0.0.1:5000/api/docs/
+
+Especificação OpenAPI:
+
+http://127.0.0.1:5000/openapi.json
+
+## Persistência de dados
+
+Os cadastros são armazenados pelo backend em um
+banco de dados relacional SQLite.
+
+O arquivo `cms.db` é criado automaticamente pelo backend
+na primeira execução e não integra os arquivos versionados
+nos repositórios.
+
+Os dados permanecem disponíveis após o encerramento
+e a reinicialização do servidor Flask.
 
 ## Regras de negócio
 
-- CNPJ numérico obrigatório, válido e único.
+- CNPJ obrigatório e único, com validação de formato numérico.
 - Razão social obrigatória e única após normalização.
 - Segmento econômico válido.
-- Região derivada da unidade federativa.
 - Endereço oficial obrigatório.
 - Contato oficial opcional.
-- Novos clientes possuem situação inativa e aprovação pendente.
+- Região derivada da unidade federativa.
+- Novas organizações são cadastradas como inativas,
+  com aprovação pendente.
 - Atualização restrita ao segmento econômico.
-- Exclusão permitida somente para clientes inativos.
-- Identificadores sequenciais sem reutilização após
-  exclusões confirmadas.
-- Validações executadas no servidor.
-- Integridade referencial e transações SQLite.
+- Exclusão permitida somente para organizações inativas.
+- Validações de negócio executadas no servidor.
 
-## Testes automatizados
+## Testes e validação
 
-Para executar a suíte completa:
+A integração entre frontend e backend foi validada
+por testes manuais e automatizados.
 
-```bash
-python -m pytest -v
+### Testes funcionais manuais
+
+- Cadastro, listagem, consulta, atualização e exclusão.
+- Atualização dos indicadores gerenciais.
+- Rejeição de CNPJ duplicado.
+- Rejeição de razão social duplicada.
+- Consulta de organização excluída.
+- Tratamento de indisponibilidade do servidor.
+- Recuperação da comunicação após reinicialização.
+- Persistência dos registros no SQLite.
+- Comunicação CORS.
+- Funcionamento dos temas claro e escuro.
+- Execução direta do arquivo `index.html`.
+
+### Testes automatizados do backend
+
+- 14 testes unitários.
+- 28 testes de integração.
+- 42 testes automatizados.
+
+Resultado da execução final em ambiente isolado:
+
+```text
+42 passed
 ```
 
-Ou em formato resumido:
+A suíte automatizada está disponível no repositório
+backend e pode ser executada com:
 
 ```bash
 python -m pytest -q
 ```
 
-A suíte contém:
-
-- 14 testes unitários.
-- 28 testes de integração.
-- 42 casos automatizados no total.
-
-Os testes de integração utilizam bancos SQLite isolados
-em memória, preservando a base de dados da aplicação.
-
-## Integração com o frontend
-
-Repositório frontend:
-
-https://github.com/georgedealmeidamenezes/cms-mvp01-frontend
-
-O backend possui configuração CORS para execução local
-do frontend por meio do `index.html` ou Live Server
-na porta 5500.
-
-Para utilização integrada, mantenha a API Flask em execução
-e siga as instruções do repositório frontend.
-
 ## Escopo acadêmico e limitações
 
-Esta release contempla o gerenciamento básico de clientes.
+Esta release contempla o gerenciamento básico
+de organizações clientes.
 
-Não contempla autenticação e autorização reais,
-fluxo avançado de aprovação cadastral, integrações com
-APIs externas ou implantação em produção.
+Não contempla:
 
-A validação de CNPJ está restrita ao formato numérico.
+- Autenticação e autorização reais.
+- Fluxo avançado de aprovação cadastral.
+- Ativação cadastral por meio de um fluxo de aprovação.
+- Gerenciamento independente de múltiplos endereços e contatos.
+- Pesquisa e filtros avançados de organizações.
+- Integração com APIs externas.
+- Persistência da preferência de tema.
+- Implantação em ambiente de produção.
 
-O servidor Flask é destinado exclusivamente ao ambiente
-de desenvolvimento e demonstração acadêmica.
+As funcionalidades não implementadas poderão ser
+consideradas em evoluções futuras do produto.
+
+## Repositório backend
+
+https://github.com/georgedealmeidamenezes/cms-mvp01-backend
 
 ## Status
 
-Backend funcional, documentado e validado por testes
-automatizados, preparado para a etapa de integração.
+Frontend funcional, integrado à API REST Flask e
+validado por testes funcionais de integração.
 
 ## Autor
 
