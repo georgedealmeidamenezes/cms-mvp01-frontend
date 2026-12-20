@@ -287,3 +287,5 @@ function cadastrarCliente(dados) {
     return novoCliente;
 
 }
+
+

@@ -129,6 +129,28 @@ function renderizarOrganizacoes(){
             linha.appendChild(celula);
         });
 
+
+        const celulaAcoes = document.createElement("td");
+
+        const botaoConsultar = document.createElement("button");
+
+        botaoConsultar.type = "button";
+
+        botaoConsultar.textContent = "Consultar";
+
+        botaoConsultar.addEventListener("click", function () {
+
+            consultarOrganizacao(cliente.id_cliente);
+
+        });
+
+        celulaAcoes.appendChild(botaoConsultar);
+
+        linha.appendChild(celulaAcoes);
+
+        corpoTabela.appendChild(linha);
+
+
         corpoTabela.appendChild(linha);
 
     });
@@ -136,6 +158,9 @@ function renderizarOrganizacoes(){
 }
 
 renderizarOrganizacoes();
+
+
+
 
 
 // Cadastro de organizações - Elementos do DOM
@@ -212,6 +237,8 @@ campoUf.addEventListener("change", function () {
 
 botaoNovaOrganizacao.addEventListener("click", function () {
 
+    definirModoFormularioOrganizacao("cadastro");
+    
     formularioOrganizacao.reset();
 
     mensagemFormulario.textContent = "";
@@ -291,6 +318,9 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
 
     evento.preventDefault();
 
+    if (modoFormularioOrganizacao !== "cadastro") {
+    return;
+}
     mensagemFormulario.textContent = "";
 
     const dados = Object.fromEntries(
@@ -325,6 +355,9 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
 
     }
 
+
+
+
     formularioOrganizacao.reset();
 
     cadastroAlterado = false;
@@ -341,12 +374,114 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
 
 });
 
+    // Controle dos modos de operação do formulário de organizações
+
+
+    let modoFormularioOrganizacao = "cadastro";
+
+    const tituloModalOrganizacao =
+        document.getElementById("titulo-modal-organizacao");
+
+    const botaoSalvarOrganizacao =
+        document.getElementById("salvar-organizacao");
 
 
 
+    // Configura o formulário para cadastro ou consulta de organizações
+
+    
+    function definirModoFormularioOrganizacao(modo) {
+
+        modoFormularioOrganizacao = modo;
+
+        const modoConsulta = modo === "consulta";
+
+        const gruposCampos =
+            formularioOrganizacao.querySelectorAll("fieldset");
+
+        for (const grupo of gruposCampos) {
+            grupo.disabled = modoConsulta;
+        }
+
+        tituloModalOrganizacao.textContent = modoConsulta
+            ? "Consultar organização"
+            : "Cadastrar organização";
+
+        botaoSalvarOrganizacao.hidden = modoConsulta;
+
+        botaoCancelarOrganizacao.textContent = modoConsulta
+            ? "Fechar"
+            : "Cancelar";
+    }
 
 
+    // Consulta os dados da organização selecionada e exibe o modal em modo somente leitura
 
+    function consultarOrganizacao(idCliente) {
+
+        const cliente = buscarClientePorId(idCliente);
+
+        if (!cliente) {
+            window.alert("Organização não encontrada.");
+            return;
+        }
+
+    
+    
+    formularioOrganizacao.reset();
+
+    carregarSegmentosFormulario();
+    carregarUfsFormulario();
+
+    const endereco = cliente.endereco_oficial || {};
+    const contato = cliente.contato_oficial || {};
+
+    const dados = {
+        cnpj: cliente.cnpj,
+        razao_social: cliente.razao_social,
+        nome_fantasia: cliente.nome_fantasia,
+        id_segmento: cliente.id_segmento,
+        cep: endereco.cep,
+        logradouro: endereco.logradouro,
+        numero: endereco.numero,
+        complemento: endereco.complemento,
+        bairro: endereco.bairro,
+        municipio: endereco.municipio,
+        uf: cliente.uf,
+        regiao: cliente.regiao,
+        email: contato.email,
+        telefone: contato.telefone
+    };
+
+    for (const [nome, valor] of Object.entries(dados)) {
+
+        const campo =
+            formularioOrganizacao.elements.namedItem(nome);
+
+        if (campo) {
+            campo.value = valor ?? "";
+        }
+    }
+
+    mensagemFormulario.textContent =
+        "Situação: " + cliente.situacao;
+
+    if (cliente.situacao_aprovacao) {
+        mensagemFormulario.textContent +=
+            " | Aprovação: " + cliente.situacao_aprovacao;
+    }
+
+    if (!cliente.endereco_oficial) {
+        mensagemFormulario.textContent +=
+            " | Endereço oficial não informado.";
+    }
+
+    cadastroAlterado = false;
+
+    definirModoFormularioOrganizacao("consulta");
+
+    modalOrganizacao.showModal();
+}
 
 
 
