@@ -138,6 +138,208 @@ function renderizarOrganizacoes(){
 renderizarOrganizacoes();
 
 
+// Cadastro de organizações - Elementos do DOM
+
+const modalOrganizacao = document.getElementById("modal-organizacao");
+
+const formularioOrganizacao = document.getElementById("formulario-organizacao");
+
+const botaoNovaOrganizacao = document.getElementById("nova-organizacao");
+
+const botaoCancelarOrganizacao = document.getElementById("cancelar-organizacao");
+
+const campoSegmento = document.getElementById("segmento");
+
+const campoUf = document.getElementById("uf");
+
+const campoRegiao = document.getElementById("regiao");
+
+const mensagemFormulario = document.getElementById("mensagem-formulario");
+
+let cadastroAlterado = false;
+
+
+
+// Carregamento dos segmentos
+
+function carregarSegmentosFormulario() {
+
+    campoSegmento.innerHTML = "";
+
+    campoSegmento.add(new Option("Selecione", ""));
+
+    for (const segmento of listarSegmentos()) {
+
+        campoSegmento.add(
+            new Option(
+                segmento.nome_segmento,
+                segmento.id_segmento
+            )
+        );
+
+    }
+
+}
+
+
+// Carregamento das unidades federativas
+
+function carregarUfsFormulario() {
+
+    campoUf.innerHTML = "";
+
+    campoUf.add(new Option("Selecione", ""));
+
+    for (const uf of Object.keys(regioesPorUf).sort()) {
+
+        campoUf.add(new Option(uf, uf));
+
+    }
+
+}
+
+
+// Preenchimento automático da região
+
+campoUf.addEventListener("change", function () {
+
+    campoRegiao.value = obterRegiaoPorUf(campoUf.value) || "";
+
+});
+
+
+// Abertura do formulário de cadastro
+
+botaoNovaOrganizacao.addEventListener("click", function () {
+
+    formularioOrganizacao.reset();
+
+    mensagemFormulario.textContent = "";
+
+    carregarSegmentosFormulario();
+
+    carregarUfsFormulario();
+
+    cadastroAlterado = false;
+
+    modalOrganizacao.showModal();
+
+});
+
+
+// Monitoramento de alterações no formulário
+
+formularioOrganizacao.addEventListener("input", function () {
+
+    cadastroAlterado = true;
+
+});
+
+formularioOrganizacao.addEventListener("change", function () {
+
+    cadastroAlterado = true;
+
+});
+
+
+// Cancelamento do cadastro
+
+function cancelarCadastroOrganizacao() {
+
+    if (cadastroAlterado) {
+
+        const confirmar = window.confirm(
+            "Existem alterações não salvas. Deseja cancelar o cadastro?"
+        );
+
+        if (!confirmar) {
+            return;
+        }
+
+    }
+
+    formularioOrganizacao.reset();
+
+    cadastroAlterado = false;
+
+    modalOrganizacao.close();
+
+}
+
+
+botaoCancelarOrganizacao.addEventListener(
+    "click",
+    cancelarCadastroOrganizacao
+);
+
+
+// Tratamento da tecla ESC
+
+modalOrganizacao.addEventListener("cancel", function (evento) {
+
+    evento.preventDefault();
+
+    cancelarCadastroOrganizacao();
+
+});
+
+
+
+// Salvamento de uma nova organização
+
+formularioOrganizacao.addEventListener("submit", function (evento) {
+
+    evento.preventDefault();
+
+    mensagemFormulario.textContent = "";
+
+    const dados = Object.fromEntries(
+        new FormData(formularioOrganizacao)
+    );
+
+    const primeiraConfirmacao = window.confirm(
+        "Confirma os dados informados?"
+    );
+
+    if (!primeiraConfirmacao) {
+        return;
+    }
+
+    const segundaConfirmacao = window.confirm(
+        "Deseja efetivar o cadastro da organização?"
+    );
+
+    if (!segundaConfirmacao) {
+        return;
+    }
+
+    try {
+
+        cadastrarCliente(dados);
+
+    } catch (erro) {
+
+        mensagemFormulario.textContent = erro.message;
+
+        return;
+
+    }
+
+    formularioOrganizacao.reset();
+
+    cadastroAlterado = false;
+
+    modalOrganizacao.close();
+
+    renderizarOrganizacoes();
+
+    atualizarIndicadoresClientes();
+
+    window.alert(
+        "Organização cadastrada com sucesso. Aguardando aprovação cadastral."
+    );
+
+});
 
 
 
@@ -147,21 +349,5 @@ renderizarOrganizacoes();
 
 
 
-
-
-
-
-
-
-
-
-
-// Verificação preliminar da integração dos serviços
-
-// console.log("Clientes cadastrados:", listarClientes().length);
-
-// console.log("Segmentos cadastrados:", listarSegmentos().length);
-
-// console.table(obterIndicadoresClientes());
 
 

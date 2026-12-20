@@ -105,6 +105,9 @@
            
             <section id="organizacoes" class="pagina">
                 <h2>Organizações</h2>
+                <button type="button" id="nova-organizacao">
+                    Nova Organização
+                </button>
               
             
                 <!-- Listagem de organizações cadastradas-->    
@@ -130,7 +133,115 @@
                     </table>        
                 </div>
 
+                <!-- Modal de Cadastro de organizações-->
 
+                <dialog id="modal-organizacao" class="modal-cadastro" aria-labelledby="titulo-modal-organizacao">
+                    
+                    <h2 id="titulo-modal-organizacao">Cadastrar organização</h2>
+                    
+                    <form id="formulario-organizacao">
+
+                        <!-- Dados cadastrais-->
+
+                        <fieldset>
+                                <legend>Dados Cadastrais</legend>
+
+                                <div class="campos-formulario">
+
+                                    <label for="cnpj">CNPJ *</label>
+                                    <input type="text" id="cnpj" name="cnpj" maxlength="18" required>
+
+                                    <label for="razao-social">Razão Social *</label>
+                                    <input type="text" id="razao-social" name="razao_social" required>
+
+                                    <label for="nome-fantasia">Nome Fantasia</label>
+                                    <input type="text" id="nome-fantasia" name="nome_fantasia">
+
+                                    <label for="segmento">Segmento *</label>
+                                    <select id="segmento" name="id_segmento" required>
+                                        <option value="">Selecione</option>
+                                    </select>
+                                </div>
+
+                        </fieldset>
+
+                        <!-- Endereço oficial -->
+
+                        <fieldset>
+
+                            <legend>Endereço oficial</legend>
+                            
+                            <div class="campos-formulario">
+
+                                <label for="cep">CEP *</label>
+                                <input type="text" id="cep"   name="cep" inputmode="numeric" maxlength="9" required>
+
+                                <label for="logradouro">Logradouro *</label>
+                                <input type="text" id="logradouro" name="logradouro" required>
+
+                                <label for="numero">Número *</label>
+                                <input type="text" id="numero" name="numero" required>
+
+                                <label for="complemento">Complemento</label>
+                                <input type="text" id="complemento" name="complemento">
+
+                                <label for="bairro">Bairro *</label>
+                                <input type="text" id="bairro" name="bairro" required>
+
+                                <label for="municipio">Município</label>
+                                <input type="text" id="municipio" name="municipio" required>
+
+                                <label for="uf">UF</label>
+                                <select id="uf" name="uf" required>
+                                    <option value="">Selecione</option>
+                                </select>
+
+                                <label for="regiao">Região</label>
+                                <input type="text" id="regiao" name="regiao" readonly>
+
+                            </div>
+
+                        </fieldset>
+
+                        <!-- Contato oficial -->    
+
+                        <fieldset>
+
+                            <legend>Contato oficial</legend>
+
+                            <div class="campos-formulario">
+
+                                <label for="email">E-mail</label>
+                                <input type="email" id="email" name="email">
+
+                                <label for="telefone">Telefone</label>
+                                <input type="tel" id="telefone" name="telefone">
+
+                            </div>
+
+                        </fieldset>
+
+                        <p>* Campos obrigatórios</p>    
+                        <p id="mensagem-formulario" role="alert"></p>
+
+                        <!-- Ações do formulário -->
+
+                        <div class="acoes-formulario">
+
+                            <button type="button" id="cancelar-organizacao">
+                                Cancelar
+                            </button>
+
+                            <button type="submit" id="salvar-organizacao">
+                                Salvar
+                            </button>
+
+                        </div>
+
+                    </form>
+                
+                
+                </dialog>
 
 
             </section>
