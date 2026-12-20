@@ -289,3 +289,62 @@ function cadastrarCliente(dados) {
 }
 
 
+    // Atualiza os dados cadastrais permitidos de uma organização
+    // Preserva a identificação, os dados oficiais e a situação cadastral
+
+    function atualizarCliente(idCliente, dados) {
+
+        // Localiza a organização que será atualizada
+
+        const cliente = buscarClientePorId(Number(idCliente));
+
+        if (!cliente) {
+            throw new Error("Organização não encontrada.");
+        }
+
+        // Valida os dados recebidos para atualização
+
+        if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
+            throw new Error("Dados de atualização inválidos.");
+        }
+
+        // Restringe a atualização aos campos expressamente permitidos
+
+        const camposPermitidos = ["id_segmento"];
+
+        for (const campo of Object.keys(dados)) {
+
+            if (!camposPermitidos.includes(campo)) {
+                throw new Error("Campo protegido contra alteração: " + campo);
+            }
+        }
+
+        // Valida o segmento informado
+
+        const idSegmento = Number(dados.id_segmento);
+
+        if (!Number.isInteger(idSegmento) || idSegmento <= 0) {
+            throw new Error("Segmento inválido.");
+        }
+
+        const segmento = buscarSegmentoPorId(idSegmento);
+
+        if (!segmento) {
+            throw new Error("Segmento inválido.");
+        }
+
+        // Evita atualização quando não existem alterações cadastrais
+
+        if (cliente.id_segmento === idSegmento) {
+            return cliente;
+        }
+
+        // Efetiva a atualização após todas as validações
+
+        cliente.id_segmento = idSegmento;
+
+        cliente.data_atualizacao =
+            new Date().toISOString().slice(0, 10);
+
+        return cliente;
+    }

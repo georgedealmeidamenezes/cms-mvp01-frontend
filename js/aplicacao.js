@@ -273,6 +273,41 @@ formularioOrganizacao.addEventListener("change", function () {
 
 function cancelarCadastroOrganizacao() {
 
+    // Trata especificamente o cancelamento da edição cadastral
+
+    if (modoFormularioOrganizacao === "edicao") {
+
+    const cliente =
+        buscarClientePorId(idOrganizacaoSelecionada);
+
+    const existemAlteracoes = cliente
+        ? Number(campoSegmento.value) !== cliente.id_segmento
+        : cadastroAlterado;
+
+    if (existemAlteracoes) {
+
+        const confirmar = window.confirm(
+            "Existem alterações não salvas. Deseja cancelar a edição?"
+        );
+
+        if (!confirmar) {
+            return;
+        }
+    }
+
+   
+   
+   
+   
+    // Descarta as alterações e retorna aos dados originais
+
+    cadastroAlterado = false;
+
+    consultarOrganizacao(idOrganizacaoSelecionada);
+
+    return;
+    }
+
     if (cadastroAlterado) {
 
         const confirmar = window.confirm(
@@ -318,9 +353,25 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
 
     evento.preventDefault();
 
+    // Direciona o salvamento conforme o modo de operação
+
+    if (modoFormularioOrganizacao === "edicao") {
+        salvarEdicaoOrganizacao();
+        return;
+    }
+
+    // Impede salvamento durante a consulta
+
     if (modoFormularioOrganizacao !== "cadastro") {
-    return;
-}
+        return;
+    }
+
+
+
+
+
+
+
     mensagemFormulario.textContent = "";
 
     const dados = Object.fromEntries(
@@ -386,32 +437,67 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
         document.getElementById("salvar-organizacao");
 
 
+    // Referência ao botão de edição cadastral
 
-    // Configura o formulário para cadastro ou consulta de organizações
+    const botaoEditarOrganizacao =
+        document.getElementById("editar-organizacao");
 
-    
+    // Identifica a organização selecionada para consulta ou edição
+
+    let idOrganizacaoSelecionada = null;    
+
+
+
+    // Configura o formulário nos modos de cadastro, consulta e edição
+
     function definirModoFormularioOrganizacao(modo) {
 
-        modoFormularioOrganizacao = modo;
+    modoFormularioOrganizacao = modo;
 
-        const modoConsulta = modo === "consulta";
+    const modoConsulta = modo === "consulta";
+    const modoEdicao = modo === "edicao";
 
-        const gruposCampos =
-            formularioOrganizacao.querySelectorAll("fieldset");
+    // Bloqueia todos os grupos de campos durante a consulta
 
-        for (const grupo of gruposCampos) {
-            grupo.disabled = modoConsulta;
-        }
+    const gruposCampos =
+        formularioOrganizacao.querySelectorAll("fieldset");
 
-        tituloModalOrganizacao.textContent = modoConsulta
-            ? "Consultar organização"
-            : "Cadastrar organização";
+    for (const grupo of gruposCampos) {
+        grupo.disabled = modoConsulta;
+    }
 
-        botaoSalvarOrganizacao.hidden = modoConsulta;
+    // Na edição, permite a alteração somente do segmento
 
-        botaoCancelarOrganizacao.textContent = modoConsulta
-            ? "Fechar"
-            : "Cancelar";
+    const campos =
+        formularioOrganizacao.querySelectorAll(
+            "fieldset input, fieldset select, fieldset textarea"
+        );
+
+    for (const campo of campos) {
+        campo.disabled =
+            modoEdicao && campo !== campoSegmento;
+    }
+
+    // Atualiza o título conforme o modo de operação
+
+    if (modoConsulta) {
+        tituloModalOrganizacao.textContent =
+            "Consultar organização";
+    } else if (modoEdicao) {
+        tituloModalOrganizacao.textContent =
+            "Editar organização";
+    } else {
+        tituloModalOrganizacao.textContent =
+            "Cadastrar organização";
+    }
+
+    // Controla a visibilidade dos botões de ação
+
+    botaoEditarOrganizacao.hidden = !modoConsulta;
+    botaoSalvarOrganizacao.hidden = modoConsulta;
+
+    botaoCancelarOrganizacao.textContent =
+        modoConsulta ? "Fechar" : "Cancelar";
     }
 
 
@@ -478,11 +564,121 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
 
     cadastroAlterado = false;
 
+    // Registra a organização selecionada para eventual edição
+
+    idOrganizacaoSelecionada = cliente.id_cliente;
+
     definirModoFormularioOrganizacao("consulta");
 
-    modalOrganizacao.showModal();
+    // Abre o modal somente quando ainda estiver fechado
+
+    if (!modalOrganizacao.open) {
+        modalOrganizacao.showModal();
+    }
+
+    botaoCancelarOrganizacao.focus();
+
+
+
 }
 
 
 
+    // Alterna o formulário de consulta para o modo de edição
 
+    botaoEditarOrganizacao.addEventListener("click", function () {
+
+        if (modoFormularioOrganizacao !== "consulta") {
+            return;
+        }
+
+        cadastroAlterado = false;
+
+        mensagemFormulario.textContent = "";
+
+        definirModoFormularioOrganizacao("edicao");
+
+        campoSegmento.focus();
+    });
+
+
+    // Valida e salva as alterações cadastrais autorizadas
+
+    function salvarEdicaoOrganizacao() {
+
+        mensagemFormulario.textContent = "";
+
+        // Recupera a organização selecionada
+
+        const cliente =
+            buscarClientePorId(idOrganizacaoSelecionada);
+
+        if (!cliente) {
+            mensagemFormulario.textContent =
+                "Organização não encontrada.";
+            return;
+        }
+
+        // Recupera e valida o segmento selecionado
+
+        const idSegmento = Number(campoSegmento.value);
+
+        if (!buscarSegmentoPorId(idSegmento)) {
+            mensagemFormulario.textContent =
+                "Selecione um segmento válido.";
+            return;
+        }
+
+        // Impede salvamento quando não existem alterações
+
+        if (cliente.id_segmento === idSegmento) {
+            mensagemFormulario.textContent =
+                "Nenhuma alteração cadastral realizada.";
+            return;
+        }
+
+        // Solicita a primeira confirmação de salvamento
+
+        const primeiraConfirmacao =
+            window.confirm("Confirma os dados alterados?");
+
+        if (!primeiraConfirmacao) {
+            return;
+        }
+
+        // Solicita a confirmação definitiva de salvamento
+
+        const segundaConfirmacao =
+            window.confirm("Deseja salvar as alterações cadastrais?");
+
+        if (!segundaConfirmacao) {
+            return;
+        }
+
+        // Executa a atualização exclusivamente pelo serviço autorizado
+
+        try {
+
+            atualizarCliente(idOrganizacaoSelecionada, {
+                id_segmento: idSegmento
+            });
+
+        } catch (erro) {
+
+            mensagemFormulario.textContent = erro.message;
+            return;
+        }
+
+        // Atualiza a interface após o salvamento
+
+        cadastroAlterado = false;
+
+        renderizarOrganizacoes();
+        atualizarIndicadoresClientes();
+
+        // Restabelece o modo de consulta com os dados atualizados
+
+        consultarOrganizacao(idOrganizacaoSelecionada);
+
+        window.alert("Organização atualizada com sucesso.");
+    }
