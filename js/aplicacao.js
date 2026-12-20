@@ -442,6 +442,14 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
     const botaoEditarOrganizacao =
         document.getElementById("editar-organizacao");
 
+    
+    // Obtém a referência ao botão de exclusão de organização.
+    
+    const botaoExcluirOrganizacao = document.getElementById(
+    "excluir-organizacao"
+    );
+    
+    
     // Identifica a organização selecionada para consulta ou edição
 
     let idOrganizacaoSelecionada = null;    
@@ -494,8 +502,16 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
     // Controla a visibilidade dos botões de ação
 
     botaoEditarOrganizacao.hidden = !modoConsulta;
+
+    
+    // Disponibiliza a exclusão somente no modo de consulta.
+    
+    botaoExcluirOrganizacao.hidden = !modoConsulta;
+
+
     botaoSalvarOrganizacao.hidden = modoConsulta;
 
+    
     botaoCancelarOrganizacao.textContent =
         modoConsulta ? "Fechar" : "Cancelar";
     }
@@ -682,3 +698,72 @@ formularioOrganizacao.addEventListener("submit", function (evento) {
 
         window.alert("Organização atualizada com sucesso.");
     }
+
+
+        // Controla o fluxo de exclusão da organização selecionada.
+         botaoExcluirOrganizacao.addEventListener("click", function () {
+
+        // Restringe a exclusão ao modo de consulta.
+        if (modoFormularioOrganizacao !== "consulta") {
+            return;
+        }
+
+        mensagemFormulario.textContent = "";
+
+        // Recupera a organização atualmente selecionada.
+        const cliente = buscarClientePorId(idOrganizacaoSelecionada);
+
+        if (!cliente) {
+            mensagemFormulario.textContent =
+                "Organização não encontrada.";
+            return;
+        }
+
+        // Impede a exclusão de organizações que não estejam inativas.
+        if (cliente.situacao !== "inativo") {
+            mensagemFormulario.textContent =
+                "Somente organizações inativas podem ser excluídas.";
+            return;
+        }
+
+        // Solicita a primeira confirmação, identificando a organização.
+        const primeiraConfirmacao = window.confirm(
+            "Deseja excluir a organização " + cliente.razao_social + "?"
+        );
+
+        if (!primeiraConfirmacao) {
+            return;
+        }
+
+        // Solicita a confirmação definitiva da exclusão.
+        const segundaConfirmacao = window.confirm(
+            "Confirma a exclusão definitiva desta organização?"
+        );
+
+        if (!segundaConfirmacao) {
+            return;
+        }
+
+        // Executa a exclusão pela camada de serviços.
+        try {
+            excluirCliente(cliente.id_cliente);
+        } catch (erro) {
+            mensagemFormulario.textContent = erro.message;
+            return;
+        }
+
+        // Limpa o estado e encerra o modal.
+        cadastroAlterado = false;
+        idOrganizacaoSelecionada = null;
+        formularioOrganizacao.reset();
+        modalOrganizacao.close();
+
+        // Atualiza a tabela e os indicadores da aplicação.
+        renderizarOrganizacoes();
+        atualizarIndicadoresClientes();
+
+        // Comunica a conclusão da operação.
+        window.alert("Organização excluída com sucesso.");
+
+    });
+

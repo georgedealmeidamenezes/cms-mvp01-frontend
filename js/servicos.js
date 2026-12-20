@@ -290,6 +290,7 @@ function cadastrarCliente(dados) {
 
 
     // Atualiza os dados cadastrais permitidos de uma organização
+    
     // Preserva a identificação, os dados oficiais e a situação cadastral
 
     function atualizarCliente(idCliente, dados) {
@@ -347,4 +348,43 @@ function cadastrarCliente(dados) {
             new Date().toISOString().slice(0, 10);
 
         return cliente;
+    }
+
+
+    // Exclui uma organização inativa da base de dados simulada.
+    
+    
+    function excluirCliente(idCliente) {
+
+        // Normaliza e valida o identificador da organização.
+        const id = Number(idCliente);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            throw new Error("Identificador de organização inválido.");
+        }
+
+        // Localiza a posição da organização na base simulada.
+        const indice = clientesSimulados.findIndex(
+            cliente => cliente.id_cliente === id
+        );
+
+        // Impede a exclusão de organizações inexistentes.
+        if (indice === -1) {
+            throw new Error("Organização não encontrada.");
+        }
+
+        const cliente = clientesSimulados[indice];
+
+        // Protege organizações que não estejam inativas.
+        if (cliente.situacao !== "inativo") {
+            throw new Error(
+                "Somente organizações inativas podem ser excluídas."
+            );
+        }
+
+        // Remove exclusivamente a organização selecionada.
+        const [clienteExcluido] = clientesSimulados.splice(indice, 1);
+
+        // Retorna o registro excluído, preservando a sequência de IDs.
+        return clienteExcluido;
     }
